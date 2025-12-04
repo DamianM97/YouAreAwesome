@@ -6,12 +6,17 @@
 //
 
 import SwiftUI
+import AVFAudio
 
 struct ContentView: View {
     @State private var message = ""
     @State private var imageName = ""
     @State private var lastMessageNumber = -1
     @State private var lastImageNumber = -1
+    @State private var lastSoundNumber = -1
+    @State private var audioPlayer: AVAudioPlayer!
+    let numberOFImages = 10 // images labeled image0 - image9
+    let numberOFSounds = 6 // sounds labeled sound0 - sound5
     
     var body: some View {
         
@@ -25,6 +30,7 @@ struct ContentView: View {
                 .frame(height: 100)
                 .animation(.easeInOut(duration: 0.15), value: message)
 
+            Spacer()
             
             Image(imageName)
                 .resizable()
@@ -43,12 +49,7 @@ struct ContentView: View {
                                 "Fabulous?, That's You!",
                                 "You Make Me Smile!"]
                 
-                //generate a random messageNumber to use as an index
-                //if messageNumber == lastMessageNumber{
-                //  keep generating a new random messageNumber
-                // until you get a messageNumber != lastMessageNumber
-                //Set messageString to messages[messageNumber]
-                // update the lastMessageNumber with messageNumber
+              
                 
                 var messageNumber: Int
                 repeat {
@@ -59,12 +60,29 @@ struct ContentView: View {
                 
                 var imageNumber: Int
                 repeat {
-                    imageNumber = Int.random(in: 0...9)
+                    imageNumber = Int.random(in: 0...(numberOFImages-1))
                 }while imageNumber == lastImageNumber
                 
                 imageName = "image\(imageNumber)"
                 lastImageNumber = imageNumber
                 
+                var soundNumber: Int
+                repeat {
+                    soundNumber = Int.random(in: 0...numberOFSounds-1)
+                } while soundNumber == lastSoundNumber
+                lastSoundNumber = soundNumber
+                let soundName = "sound\(soundNumber)"
+                
+                guard let soundFile = NSDataAsset(name: soundName) else {
+                    print("😡 Could not read file named \(soundName)")
+                    return
+                }
+                do {
+                    audioPlayer = try AVAudioPlayer(data: soundFile.data)
+                    audioPlayer.play()
+                } catch {
+                    print("😡 Error: \(error.localizedDescription) creating audioPlayer")
+                }
             }
             .buttonStyle(.borderedProminent)
             .font(.title2)
